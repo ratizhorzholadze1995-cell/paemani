@@ -1,0 +1,388 @@
+# პაემნის ინტერაქტიული HTML გვერდი
+
+```html
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>წამოხვალ ჩემთან პაემანზე?</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Itim&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ffeef2, #ffd6e0);
+            font-family: 'Pacifico', cursive;
+            overflow-x: hidden;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            color: #d63384;
+            font-size: 2.3rem;
+            margin-bottom: 20px;
+        }
+
+        .gif-container img {
+            width: 250px;
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+            margin-bottom: 25px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            height: 120px;
+            position: relative;
+        }
+
+        button {
+            padding: 15px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.25s;
+            font-family: 'Itim', sans-serif;
+        }
+
+        #yesBtn {
+            background: #ff4d6d;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.08);
+        }
+
+        #noBtn {
+            background: #7a7a7a;
+            color: white;
+            position: absolute;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .date-section,
+        .food-section,
+        .final-section {
+            margin-top: 25px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 15px;
+            border: 2px solid #ff8fa3;
+            margin: 10px 0;
+            font-size: 1rem;
+            font-family: 'Itim', sans-serif;
+        }
+
+        .food-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            cursor: pointer;
+            transition: 0.25s;
+            border: 3px solid transparent;
+            font-size: 1.1rem;
+            user-select: none;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .food-card.selected {
+            border-color: #ff4d6d;
+            background: #fff0f4;
+        }
+
+        .heart {
+            position: fixed;
+            top: -10px;
+            color: #ff4d6d;
+            font-size: 22px;
+            animation: fall linear forwards;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 500px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .food-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1 id="question">წამოხვალ ჩემთან პაემანზე? ❤️</h1>
+
+    <div class="gif-container">
+        <img id="mainGif"
+             src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueW9oZ3R6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/cLS1cfxvGOPVpf9g3y/giphy.gif"
+             alt="Cute puppy">
+    </div>
+
+    <div class="buttons" id="buttonSection">
+        <button id="yesBtn">დიახ ❤️</button>
+        <button id="noBtn">არა 😅</button>
+    </div>
+
+    <div class="date-section hidden" id="dateSection">
+        <h2 style="color:#d63384; font-family: 'Itim', sans-serif;">
+            აირჩიე თარიღი და დრო 📅
+        </h2>
+
+        <input type="date" id="dateInput">
+        <br>
+        <input type="time" id="timeInput">
+        <br>
+
+        <button id="continueBtn">გაგრძელება ✨</button>
+    </div>
+
+    <div class="food-section hidden" id="foodSection">
+        <h2 style="color:#d63384; font-family: 'Itim', sans-serif;">
+            რას მიირთმევდი? 🍽️
+        </h2>
+
+        <div class="food-options">
+            <div class="food-card">🍕 პიცა</div>
+            <div class="food-card">🍣 სუში</div>
+            <div class="food-card">🍔 ბურგერი</div>
+            <div class="food-card">🍝 პასტა</div>
+            <div class="food-card">🥩 სტეიკი</div>
+            <div class="food-card">🍰 დესერტი</div>
+        </div>
+
+        <button id="finishBtn" style="margin-top:20px;">
+            დასრულება ❤️
+        </button>
+    </div>
+
+    <div class="final-section hidden" id="finalSection">
+        <h1 style="font-size:2rem;">
+            ძალიან გაუხარდა, რომ დათანხმდი ❤️
+        </h1>
+
+        <p id="finalText"
+           style="font-size:1.2rem; color:#444; font-family:'Itim', sans-serif; line-height:1.7;">
+        </p>
+    </div>
+
+</div>
+
+<script>
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+
+    const question = document.getElementById('question');
+    const mainGif = document.getElementById('mainGif');
+
+    const dateSection = document.getElementById('dateSection');
+    const foodSection = document.getElementById('foodSection');
+    const finalSection = document.getElementById('finalSection');
+
+    const continueBtn = document.getElementById('continueBtn');
+    const finishBtn = document.getElementById('finishBtn');
+
+    const dateInput = document.getElementById('dateInput');
+    const timeInput = document.getElementById('timeInput');
+
+    const finalText = document.getElementById('finalText');
+
+    let selectedFoods = [];
+
+    // "არა" ღილაკის გაქცევა
+    noBtn.addEventListener('mouseover', moveButton);
+    noBtn.addEventListener('touchstart', moveButton);
+
+    function moveButton() {
+        const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 20);
+        const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 20);
+
+        noBtn.style.left = `${x}px`;
+        noBtn.style.top = `${y}px`;
+    }
+
+    // დიახ ღილაკი
+    yesBtn.addEventListener('click', () => {
+        question.innerText = 'ვიცოდი, რომ დამთანხმდებოდი ❤️';
+
+        mainGif.src = 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueW9oZ3R6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6Zzh6JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/TdfyKrN7HGTIY/giphy.gif';
+
+        noBtn.style.display = 'none';
+        yesBtn.style.display = 'none';
+
+        confetti({
+            particleCount: 180,
+            spread: 90,
+            origin: { y: 0.6 },
+            colors: ['#ff4d6d', '#ff8fa3', '#ffc2d1']
+        });
+
+        setInterval(createHeart, 300);
+
+        setTimeout(() => {
+            dateSection.classList.remove('hidden');
+        }, 800);
+    });
+
+    // თარიღისა და დროის არჩევა
+    continueBtn.addEventListener('click', () => {
+
+        if (!dateInput.value || !timeInput.value) {
+            alert('გთხოვ აირჩიო თარიღი და დრო ❤️');
+            return;
+        }
+
+        dateSection.classList.add('hidden');
+        foodSection.classList.remove('hidden');
+    });
+
+    // კერძების არჩევა
+    const foodCards = document.querySelectorAll('.food-card');
+
+    foodCards.forEach(card => {
+        card.addEventListener('click', () => {
+            card.classList.toggle('selected');
+
+            const food = card.innerText;
+
+            if (selectedFoods.includes(food)) {
+                selectedFoods = selectedFoods.filter(item => item !== food);
+            } else {
+                selectedFoods.push(food);
+            }
+        });
+    });
+
+    // დასრულება
+    finishBtn.addEventListener('click', () => {
+
+        if (selectedFoods.length === 0) {
+            alert('აირჩიე მინიმუმ ერთი კერძი 🍽️');
+            return;
+        }
+
+        foodSection.classList.add('hidden');
+        finalSection.classList.remove('hidden');
+
+        const foods = selectedFoods.join(', ');
+
+        finalText.innerHTML = `
+    ძალიან გაუხარდა, რომ დათანხმდი 💖<br><br>
+    ის გამოგივლის  <b>${dateInput.value}</b> რიცხვში,
+    <b>${timeInput.value}</b> საათზე ⏰<br><br>
+    იმ დროს, რაც შენ თვითონ აირჩიე ✨<br><br>
+    და ერთად მიირთმევთ:<br>
+    <b>${foods}</b> 🍽️
+`;
+
+// WhatsApp message შექმნა
+const phone = "995591206068"; // ჩაანაცვლე შენი ნომრით
+const message = `პაემნის დეტალები:
+თარიღი: ${dateInput.value}
+დრო: ${timeInput.value}
+კერძები: ${foods}`;
+const waLink = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+const waBtn = document.createElement('button');
+waBtn.innerText = "გაგზავნა WhatsApp-ზე 📲";
+waBtn.style.marginTop = "15px";
+waBtn.style.padding = "12px 20px";
+waBtn.style.borderRadius = "25px";
+waBtn.style.border = "none";
+waBtn.style.cursor = "pointer";
+waBtn.style.background = "#25D366";
+waBtn.style.color = "white";
+waBtn.onclick = () => window.open(waLink, "_blank");
+
+finalSection.appendChild(waBtn);
+
+        confetti({
+            particleCount: 250,
+            spread: 120
+        });
+    });
+
+    // გულების წვიმა
+    function createHeart() {
+        const heart = document.createElement('div');
+
+        heart.classList.add('heart');
+        heart.innerHTML = '❤️';
+
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = Math.random() * 2 + 3 + 's';
+
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+            heart.remove();
+        }, 5000);
+    }
+</script>
+
+</body>
+</html>
+```
